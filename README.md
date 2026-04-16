@@ -1,0 +1,1 @@
+# Verificacion-del-aprendizaje_CI_Sust-Trig
