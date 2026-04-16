@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación - Sustitución Trigonométrica</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a26;
+  --border: #2a2a3a;
+  --text: #e8e8f0;
+  --text-dim: #8888a0;
+  --accent: #6366f1;
+  --accent-glow: rgba(99,102,241,0.3);
+  --success: #22c55e;
+  --error: #ef4444;
+  --warning: #f59e0b;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.bg-pattern {
+  position: fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 10%, rgba(99,102,241,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 90%, rgba(139,92,246,0.06) 0%, transparent 60%);
+}
+
+.container {
+  position: relative; z-index:1;
+  max-width: 960px; margin: 0 auto; padding: 20px;
+}
+
+/* HEADER */
+.header {
+  text-align: center;
+  padding: 50px 20px 40px;
+}
+.header-icon {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  border-radius: 20px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 32px; margin-bottom: 20px;
+  box-shadow: 0 8px 32px var(--accent-glow);
+}
+.header h1 {
+  font-size: 2rem; font-weight: 800;
+  background: linear-gradient(135deg, #e8e8f0, #a5b4fc);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1.2; margin-bottom: 8px;
+}
+.header p { color: var(--text-dim); font-size: 1rem; font-weight: 300; }
+
+/* CAREER SELECTOR */
+.career-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin: 30px 0;
+}
+.career-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.career-card::before {
+  content: '';
+  position: absolute; inset:0;
+  background: linear-gradient(135deg, var(--card-accent), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.career-card:hover { border-color: var(--card-accent); transform: translateY(-4px); }
+.career-card:hover::before { opacity: 0.08; }
+.career-card .icon { font-size: 36px; margin-bottom: 10px; position: relative; z-index:1; }
+.career-card .name { font-weight: 600; font-size: 0.9rem; position: relative; z-index:1; }
+
+.career-card[data-career="multimedia"] { --card-accent: #f43f5e; }
+.career-card[data-career="datos"] { --card-accent: #06b6d4; }
+.career-card[data-career="software"] { --card-accent: #22c55e; }
+.career-card[data-career="telecom"] { --card-accent: #f59e0b; }
+.career-card[data-career="industrial"] { --card-accent: #a855f7; }
+
+/* QUIZ AREA */
+.quiz-area { display: none; }
+.quiz-area.active { display: block; }
+
+.career-banner {
+  display: flex; align-items: center; gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+}
+.career-banner .badge {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+.career-banner .info h2 { font-size: 1.2rem; font-weight: 700; }
+.career-banner .info p { color: var(--text-dim); font-size: 0.85rem; }
+.career-banner .btn-back {
+  margin-left: auto;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 8px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.85rem;
+  transition: all 0.2s;
+}
+.career-banner .btn-back:hover { border-color: var(--text-dim); color: var(--text); }
+
+/* PROGRESS */
+.progress-bar-container {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+}
+.progress-stats {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px; font-size: 0.85rem;
+}
+.progress-stats .correct { color: var(--success); font-weight: 600; }
+.progress-stats .wrong { color: var(--error); font-weight: 600; }
+.progress-track {
+  width: 100%; height: 8px;
+  background: var(--surface2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+  background: linear-gradient(90deg, var(--accent), #8b5cf6);
+}
+
+/* QUESTION CARD */
+.question-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  margin-bottom: 24px;
+  animation: fadeIn 0.4s ease;
+}
+@keyframes fadeIn { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+
+.question-num {
+  display: inline-block;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+.question-context {
+  background: var(--surface2);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+.question-context .company-tag {
+  display: inline-block;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.question-text {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+.math-expr {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--surface2);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.9em;
+  color: #a5b4fc;
+}
+
+/* OPTIONS */
+.options-list { display: flex; flex-direction: column; gap: 10px; }
+.option-btn {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: all 0.25s;
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  text-align: left;
+  width: 100%;
+}
+.option-btn:hover:not(.disabled) { border-color: var(--accent); background: rgba(99,102,241,0.06); }
+.option-btn .letter {
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 0.85rem;
+  flex-shrink: 0;
+  transition: all 0.25s;
+}
+.option-btn:hover:not(.disabled) .letter { background: var(--accent); color: #fff; }
+.option-btn.correct { border-color: var(--success); background: rgba(34,197,94,0.08); }
+.option-btn.correct .letter { background: var(--success); color: #fff; }
+.option-btn.wrong { border-color: var(--error); background: rgba(239,68,68,0.06); }
+.option-btn.wrong .letter { background: var(--error); color: #fff; }
+.option-btn.disabled { cursor: default; opacity: 0.7; }
+.option-btn.disabled:hover { border-color: var(--border); background: var(--surface2); }
+
+/* FEEDBACK */
+.feedback {
+  margin-top: 20px;
+  padding: 20px 24px;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  animation: fadeIn 0.3s;
+  display: none;
+}
+.feedback.show { display: block; }
+.feedback.correct-fb {
+  background: rgba(34,197,94,0.08);
+  border: 1px solid rgba(34,197,94,0.25);
+}
+.feedback.wrong-fb {
+  background: rgba(239,68,68,0.06);
+  border: 1px solid rgba(239,68,68,0.2);
+}
+.feedback .fb-title {
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+.feedback.correct-fb .fb-title { color: var(--success); }
+.feedback.wrong-fb .fb-title { color: var(--error); }
+
+.btn-next {
+  display: none;
+  margin-top: 20px;
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  color: #fff;
+  border: none;
+  padding: 14px 36px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  width: 100%;
+}
+.btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 24px var(--accent-glow); }
+.btn-next.show { display: block; }
+
+/* RESULTS */
+.results-panel {
+  display: none;
+  text-align: center;
+  padding: 40px 20px;
+}
+.results-panel.active { display: block; }
+.results-score {
+  font-size: 5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.results-label { color: var(--text-dim); font-size: 1.1rem; margin-bottom: 24px; }
+.results-detail {
+  display: flex; justify-content: center; gap: 32px;
+  margin-bottom: 32px;
+}
+.results-detail .item { text-align: center; }
+.results-detail .item .val { font-size: 1.8rem; font-weight: 700; }
+.results-detail .item .lbl { font-size: 0.8rem; color: var(--text-dim); }
+
+.btn-cert, .btn-retry {
+  padding: 14px 36px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s;
+  margin: 6px;
+}
+.btn-cert {
+  background: linear-gradient(135deg, var(--success), #16a34a);
+  color: #fff;
+}
+.btn-cert:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(34,197,94,0.3); }
+.btn-retry {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.btn-retry:hover { border-color: var(--accent); }
+
+/* CERTIFICATE MODAL */
+.cert-overlay {
+  display: none;
+  position: fixed; inset:0;
+  background: rgba(0,0,0,0.8);
+  z-index: 1000;
+  align-items: center; justify-content: center;
+  padding: 20px;
+}
+.cert-overlay.active { display: flex; }
+.cert-container { width: 100%; max-width: 800px; }
+.cert-canvas-wrap {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+#certCanvas { width: 100%; height: auto; display: block; }
+.cert-actions {
+  display: flex; gap: 12px; justify-content: center; margin-top: 20px;
+}
+.cert-actions button {
+  padding: 12px 28px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+.cert-actions .dl-btn { background: var(--success); color: #fff; }
+.cert-actions .close-btn { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+
+/* NAME INPUT */
+.name-input-area {
+  display: none;
+  text-align: center;
+  margin-top: 20px;
+  animation: fadeIn 0.3s;
+}
+.name-input-area.active { display: block; }
+.name-input-area label { display: block; margin-bottom: 10px; color: var(--text-dim); font-size: 0.9rem; }
+.name-input-area input {
+  background: var(--surface2);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 1rem;
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+  margin-bottom: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.name-input-area input:focus { border-color: var(--accent); }
+.name-input-area .gen-btn {
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  color: #fff; border: none;
+  padding: 14px 40px;
+  border-radius: 12px;
+  font-family: inherit; font-size: 1rem; font-weight: 600;
+  cursor: pointer;
+}
+
+/* FOOTER */
+.footer {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+.footer strong { color: var(--text); font-weight: 600; }
+
+@media (max-width: 600px) {
+  .career-grid { grid-template-columns: repeat(2, 1fr); }
+  .question-card { padding: 20px; }
+  .header h1 { font-size: 1.5rem; }
+  .results-score { font-size: 3.5rem; }
+}
+</style>
+</head>
+<body>
+<div class="bg-pattern"></div>
+<div class="container">
+
+<!-- HEADER & CAREER SELECTOR -->
+<div id="selectorScreen">
+  <div class="header">
+    <div class="header-icon">∫</div>
+    <h1>Evaluación Interactiva<br>Sustitución Trigonométrica</h1>
+    <p>Método de integración aplicado a contextos empresariales reales</p>
+  </div>
+  <p style="text-align:center;color:var(--text-dim);margin-bottom:8px;font-size:0.9rem;">Selecciona tu carrera para iniciar la evaluación</p>
+  <div class="career-grid">
+    <div class="career-card" data-career="multimedia" onclick="selectCareer('multimedia')">
+      <div class="icon">🎬</div>
+      <div class="name">Ingeniería Multimedia</div>
+    </div>
+    <div class="career-card" data-career="datos" onclick="selectCareer('datos')">
+      <div class="icon">📊</div>
+      <div class="name">Ciencia de Datos</div>
+    </div>
+    <div class="career-card" data-career="software" onclick="selectCareer('software')">
+      <div class="icon">💻</div>
+      <div class="name">Ingeniería de Software</div>
+    </div>
+    <div class="career-card" data-career="telecom" onclick="selectCareer('telecom')">
+      <div class="icon">📡</div>
+      <div class="name">Telecomunicaciones</div>
+    </div>
+    <div class="career-card" data-career="industrial" onclick="selectCareer('industrial')">
+      <div class="icon">🏭</div>
+      <div class="name">Ingeniería Industrial</div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quizArea" class="quiz-area">
+  <div class="career-banner" id="careerBanner">
+    <div class="badge" id="careerBadge"></div>
+    <div class="info">
+      <h2 id="careerTitle"></h2>
+      <p id="careerSub"></p>
+    </div>
+    <button class="btn-back" onclick="backToSelector()">← Cambiar carrera</button>
+  </div>
+  <div class="progress-bar-container">
+    <div class="progress-stats">
+      <span>Pregunta <strong id="qNum">1</strong> de <strong>7</strong></span>
+      <span>✅ <span class="correct" id="correctCount">0</span> &nbsp; ❌ <span class="wrong" id="wrongCount">0</span></span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+  <div id="questionContainer"></div>
+</div>
+
+<!-- RESULTS -->
+<div id="resultsPanel" class="results-panel">
+  <div class="results-score" id="finalScore"></div>
+  <div class="results-label" id="resultsMsg"></div>
+  <div class="results-detail">
+    <div class="item"><div class="val" style="color:var(--success)" id="rCorrect"></div><div class="lbl">Correctas</div></div>
+    <div class="item"><div class="val" style="color:var(--error)" id="rWrong"></div><div class="lbl">Incorrectas</div></div>
+  </div>
+  <div id="resultsActions"></div>
+  <div class="name-input-area" id="nameInputArea">
+    <label>Ingresa tu nombre completo para generar tu certificado</label>
+    <input type="text" id="studentName" placeholder="Tu nombre completo">
+    <br>
+    <button class="gen-btn" onclick="generateCert()">Generar Certificado 🎓</button>
+  </div>
+</div>
+
+<!-- CERTIFICATE -->
+<div class="cert-overlay" id="certOverlay">
+  <div class="cert-container">
+    <div class="cert-canvas-wrap">
+      <canvas id="certCanvas" width="1120" height="790"></canvas>
+    </div>
+    <div class="cert-actions">
+      <button class="dl-btn" onclick="downloadCert()">⬇ Descargar PNG</button>
+      <button class="close-btn" onclick="closeCert()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  Creada por <strong>Astrid Bolivar</strong><br>
+  Ucompensar — Departamento de Ciencias Básicas
+</div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const CAREERS = {
+  multimedia: {
+    name: "Ingeniería Multimedia",
+    icon: "🎬",
+    color: "#f43f5e",
+    sub: "Casos aplicados a producción audiovisual, videojuegos y experiencias interactivas",
+    pools: [
+      [
+        // Pool 1 — variante A
+        {
+          company: "Pixar Animation Studios",
+          context: "En el equipo de renderizado de Pixar, un ingeniero multimedia debe calcular la iluminación sobre superficies curvas. La intensidad de luz reflejada en un punto de una esfera de radio 5 sigue un modelo donde la energía total acumulada requiere evaluar la integral:",
+          integral: "∫ dx / (25 − x²)^(3/2)",
+          question: "¿Cuál es la sustitución trigonométrica correcta para resolver esta integral?",
+          options: ["x = 5 sen(θ)", "x = 5 tan(θ)", "x = 5 sec(θ)", "x = 25 sen(θ)"],
+          correct: 0,
+          feedback: "Correcto. Cuando la integral contiene la forma a² − x², la sustitución apropiada es x = a·sen(θ). Aquí a = 5, entonces x = 5 sen(θ). Esto transforma (25 − x²) en 25 cos²(θ), simplificando la integral a una expresión trigonométrica evaluable. En renderizado 3D, este tipo de cálculo aparece al integrar distribuciones de luz sobre superficies esféricas usando modelos BRDF."
+        },
+        // Pool 1 — variante B
+        {
+          company: "Epic Games — Unreal Engine",
+          context: "Un desarrollador de shaders en Epic Games modela la dispersión de luz subsuperficial (SSS) en piel humana para un personaje de Fortnite. El perfil de difusión radial requiere evaluar una integral con forma:",
+          integral: "∫ dx / (16 − x²)^(3/2)",
+          question: "¿Qué sustitución trigonométrica permite resolver esta integral?",
+          options: ["x = 4 tan(θ)", "x = 4 sen(θ)", "x = 16 sen(θ)", "x = 4 sec(θ)"],
+          correct: 1,
+          feedback: "Correcto. La forma a² − x² con a = 4 requiere la sustitución x = 4 sen(θ). Esto convierte (16 − x²) en 16 cos²(θ), permitiendo resolver la integral. En gráficos por computador, la dispersión subsuperficial se modela integrando perfiles radiales que frecuentemente generan expresiones con raíces cuadradas de diferencias de cuadrados."
+        }
+      ],
+      [
+        {
+          company: "Adobe — After Effects",
+          context: "El equipo de Adobe desarrolla un plugin de motion graphics que calcula trayectorias suaves tipo Bézier. Para determinar la longitud de arco de una curva paramétrica, el modelo genera la integral:",
+          integral: "∫ √(9 + x²) dx",
+          question: "¿Cuál es la sustitución trigonométrica adecuada?",
+          options: ["x = 3 sec(θ)", "x = 3 sen(θ)", "x = 3 tan(θ)", "x = 9 tan(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma a² + x² requiere x = a·tan(θ). Con a = 3, usamos x = 3 tan(θ), lo que transforma (9 + x²) en 9 sec²(θ). La longitud de arco de curvas Bézier se calcula integrando √(x'(t)² + y'(t)²), lo cual frecuentemente produce formas que requieren sustitución trigonométrica."
+        },
+        {
+          company: "Unity Technologies",
+          context: "En Unity, un programador de físicas calcula la energía cinética acumulada a lo largo de una trayectoria parabólica para un sistema de partículas. El modelo integral resultante es:",
+          integral: "∫ √(4 + x²) dx",
+          question: "¿Qué sustitución trigonométrica es correcta?",
+          options: ["x = 2 sen(θ)", "x = 4 tan(θ)", "x = 2 sec(θ)", "x = 2 tan(θ)"],
+          correct: 3,
+          feedback: "Correcto. Para a² + x² con a = 2, la sustitución es x = 2 tan(θ). Así, (4 + x²) se convierte en 4 sec²(θ). En motores de física de videojuegos, estas integrales aparecen al calcular trabajo acumulado a lo largo de curvas con componentes cuadráticas."
+        }
+      ],
+      [
+        {
+          company: "Netflix — Encoding Team",
+          context: "El equipo de codificación de video de Netflix optimiza la compresión H.265. El análisis de la transformada coseno discreta para un bloque de píxeles requiere evaluar la energía espectral acumulada mediante:",
+          integral: "∫ x² / √(49 − x²) dx",
+          question: "¿Cuál sustitución trigonométrica se debe aplicar?",
+          options: ["x = 7 tan(θ)", "x = 49 sen(θ)", "x = 7 sen(θ)", "x = 7 sec(θ)"],
+          correct: 2,
+          feedback: "Correcto. La expresión a² − x² con a = 7 requiere x = 7 sen(θ). Entonces x² = 49 sen²(θ) y √(49 − x²) = 7 cos(θ), simplificando la integral. En compresión de video, la energía espectral se distribuye sobre dominios acotados donde estas formas integrales aparecen naturalmente al analizar coeficientes DCT."
+        },
+        {
+          company: "Spotify — Audio Engine",
+          context: "El equipo de procesamiento de audio de Spotify modela la respuesta en frecuencia de un filtro paso banda. La energía total del filtro en un rango acotado se calcula con:",
+          integral: "∫ x² / √(36 − x²) dx",
+          question: "¿Qué sustitución trigonométrica resuelve esta integral?",
+          options: ["x = 6 sec(θ)", "x = 6 sen(θ)", "x = 6 tan(θ)", "x = 36 sen(θ)"],
+          correct: 1,
+          feedback: "Correcto. Con la forma a² − x² y a = 6, la sustitución es x = 6 sen(θ). Esto permite expresar x² como 36 sen²(θ) y √(36 − x²) como 6 cos(θ). En ingeniería de audio, la energía acumulada de un filtro en un rango finito de frecuencias genera este tipo de integrales."
+        }
+      ],
+      [
+        {
+          company: "DreamWorks Animation",
+          context: "En DreamWorks, un TD (Technical Director) calcula la deformación elástica de un personaje de 'Shrek' al colisionar. El modelo de elasticidad no lineal en la superficie genera la integral:",
+          integral: "∫ dx / (x² √(x² − 9))",
+          question: "¿Cuál es la sustitución trigonométrica correcta?",
+          options: ["x = 3 sen(θ)", "x = 3 sec(θ)", "x = 3 tan(θ)", "x = 9 sec(θ)"],
+          correct: 1,
+          feedback: "Correcto. La forma x² − a² con a = 3 requiere x = 3 sec(θ). Así √(x² − 9) = 3 tan(θ) y dx = 3 sec(θ) tan(θ) dθ. En animación, la deformación elástica de mallas poligonales se modela con funciones de energía que al integrarse producen expresiones con raíces de diferencias de cuadrados de esta forma."
+        },
+        {
+          company: "Weta Digital — Avatar VFX",
+          context: "En Weta Digital, durante la producción de efectos visuales, un ingeniero modela la atenuación de luz volumétrica dentro de una nube de partículas. El coeficiente de extinción integrado a lo largo de un rayo produce:",
+          integral: "∫ dx / (x² √(x² − 16))",
+          question: "¿Qué sustitución trigonométrica es adecuada?",
+          options: ["x = 4 sec(θ)", "x = 4 tan(θ)", "x = 16 sec(θ)", "x = 4 sen(θ)"],
+          correct: 0,
+          feedback: "Correcto. La forma x² − a² con a = 4 exige x = 4 sec(θ). De aquí √(x² − 16) = 4 tan(θ). En VFX, el cálculo de ray marching a través de medios participativos involucra integrales de atenuación exponencial que, al linealizarse, producen estas formas."
+        }
+      ],
+      [
+        {
+          company: "Dolby Laboratories",
+          context: "Un ingeniero de Dolby Atmos modela la distribución espacial del sonido en una sala de cine. La presión acústica acumulada en un punto requiere evaluar:",
+          integral: "∫ √(x² − 25) / x dx",
+          question: "¿Qué sustitución trigonométrica se usa?",
+          options: ["x = 5 sen(θ)", "x = 5 tan(θ)", "x = 5 sec(θ)", "x = 25 sec(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma x² − a² con a = 5 requiere x = 5 sec(θ), de modo que √(x² − 25) = 5 tan(θ). En ingeniería de audio espacial, la propagación de ondas sonoras en geometrías complejas genera integrales donde la distancia radial aparece bajo raíces cuadradas con esta estructura."
+        },
+        {
+          company: "Sony Interactive — PlayStation",
+          context: "En el equipo de audio 3D de PlayStation, un ingeniero calcula la reverberación acumulada en una habitación virtual. El modelo de decaimiento energético produce:",
+          integral: "∫ √(x² − 4) / x dx",
+          question: "¿Cuál es la sustitución trigonométrica apropiada?",
+          options: ["x = 2 tan(θ)", "x = 2 sec(θ)", "x = 4 sec(θ)", "x = 2 sen(θ)"],
+          correct: 1,
+          feedback: "Correcto. Con x² − a² y a = 2, la sustitución es x = 2 sec(θ). Entonces √(x² − 4) = 2 tan(θ). La reverberación en entornos virtuales se modela mediante convolución con respuestas al impulso cuya energía acumulada genera este patrón integral."
+        }
+      ],
+      [
+        {
+          company: "Autodesk — Maya",
+          context: "Un artista técnico en Autodesk calcula el área de una superficie NURBS para asignar correctamente texturas UV. La parametrización de la superficie conduce a:",
+          integral: "∫ dx / √(x² + 16)",
+          question: "¿Qué sustitución trigonométrica simplifica esta integral?",
+          options: ["x = 4 sec(θ)", "x = 4 sen(θ)", "x = 4 tan(θ)", "x = 16 tan(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma a² + x² con a = 4 requiere x = 4 tan(θ), con lo cual √(x² + 16) = 4 sec(θ). En modelado 3D, el mapeo UV requiere calcular áreas de parches paramétricos, lo cual produce integrales de este tipo al evaluar el jacobiano de la parametrización."
+        },
+        {
+          company: "Blender Foundation",
+          context: "Un desarrollador de Blender implementa un algoritmo de subdivisión adaptativa que calcula curvatura gaussiana. El cálculo de curvatura sobre un parche genera:",
+          integral: "∫ dx / √(x² + 9)",
+          question: "¿Cuál sustitución trigonométrica se aplica?",
+          options: ["x = 3 sen(θ)", "x = 9 tan(θ)", "x = 3 sec(θ)", "x = 3 tan(θ)"],
+          correct: 3,
+          feedback: "Correcto. Con a² + x² y a = 3, la sustitución es x = 3 tan(θ). Esto transforma √(x² + 9) en 3 sec(θ). La curvatura gaussiana en geometría diferencial discreta se evalúa integrando sobre vecindarios de vértices, donde estas formas aparecen naturalmente."
+        }
+      ],
+      [
+        {
+          company: "NVIDIA — RTX Ray Tracing",
+          context: "En NVIDIA, un ingeniero de rendering calcula la irradiancia sobre un hemisferio para iluminación global con ray tracing. La integral de la componente difusa sobre un casquete esférico es:",
+          integral: "∫ x √(1 − x²) dx",
+          question: "¿Cuál es la sustitución trigonométrica apropiada?",
+          options: ["x = sen(θ)", "x = tan(θ)", "x = sec(θ)", "x = cos(θ)"],
+          correct: 0,
+          feedback: "Correcto. La forma 1 − x² con a = 1 lleva a x = sen(θ). Así √(1 − x²) = cos(θ) y dx = cos(θ) dθ, resultando ∫ sen(θ) cos²(θ) dθ. En ray tracing, la ecuación de renderizado integra la BRDF sobre el hemisferio, produciendo integrales con esta estructura cuando se usa muestreo coseno-ponderado."
+        },
+        {
+          company: "AMD — Radeon ProRender",
+          context: "Un ingeniero de AMD optimiza el cálculo de factores de forma para radiosidad en tiempo real. La integral del factor de forma entre dos parches diferenciales incluye:",
+          integral: "∫ x √(4 − x²) dx",
+          question: "¿Qué sustitución trigonométrica es correcta?",
+          options: ["x = 2 tan(θ)", "x = 4 sen(θ)", "x = 2 sec(θ)", "x = 2 sen(θ)"],
+          correct: 3,
+          feedback: "Correcto. Con a² − x² y a = 2, usamos x = 2 sen(θ). Entonces √(4 − x²) = 2 cos(θ). Los factores de forma en radiosidad se calculan integrando la visibilidad ponderada sobre el hemisferio, produciendo integrales con raíces de diferencias de cuadrados."
+        }
+      ]
+    ]
+  },
+  datos: {
+    name: "Ciencia de Datos",
+    icon: "📊",
+    color: "#06b6d4",
+    sub: "Casos aplicados a análisis estadístico, machine learning y Big Data",
+    pools: [
+      [
+        {
+          company: "Google DeepMind",
+          context: "En DeepMind, un científico de datos calcula la función de densidad de probabilidad acumulada de una distribución que modela la incertidumbre de un modelo de lenguaje. La CDF requiere evaluar:",
+          integral: "∫ dx / (1 + x²)^(3/2)",
+          question: "¿Cuál es la sustitución trigonométrica correcta?",
+          options: ["x = tan(θ)", "x = sen(θ)", "x = sec(θ)", "x = cos(θ)"],
+          correct: 0,
+          feedback: "Correcto. La forma 1 + x² = a² + x² con a = 1 requiere x = tan(θ). Así (1 + x²) = sec²(θ) y la integral se simplifica. En deep learning, las distribuciones de tipo Cauchy y t-Student usan funciones de densidad con esta estructura, y su CDF requiere integrar expresiones con (1 + x²) en el denominador."
+        },
+        {
+          company: "OpenAI — GPT Research",
+          context: "Un investigador en OpenAI modela la divergencia KL entre dos distribuciones de probabilidad en el espacio de embeddings. El cálculo analítico de esta divergencia produce la integral:",
+          integral: "∫ dx / (4 + x²)^(3/2)",
+          question: "¿Qué sustitución trigonométrica es apropiada?",
+          options: ["x = 2 sen(θ)", "x = 4 tan(θ)", "x = 2 sec(θ)", "x = 2 tan(θ)"],
+          correct: 3,
+          feedback: "Correcto. Con a² + x² y a = 2, la sustitución es x = 2 tan(θ). Esto transforma (4 + x²) en 4 sec²(θ). La divergencia KL entre distribuciones gaussianas multivariadas puede producir integrales de este tipo cuando se trabaja en coordenadas radiales."
+        }
+      ],
+      [
+        {
+          company: "Meta — Data Science",
+          context: "El equipo de ciencia de datos de Meta analiza la distribución de tiempos de permanencia en Instagram. El modelo estadístico genera una función de supervivencia cuya integral es:",
+          integral: "∫ x² √(9 − x²) dx",
+          question: "¿Cuál sustitución trigonométrica se aplica?",
+          options: ["x = 3 tan(θ)", "x = 9 sen(θ)", "x = 3 sec(θ)", "x = 3 sen(θ)"],
+          correct: 3,
+          feedback: "Correcto. La forma a² − x² con a = 3 lleva a x = 3 sen(θ). Así x² = 9 sen²(θ), √(9 − x²) = 3 cos(θ), y la integral se convierte en 27 ∫ sen²(θ) cos²(θ) dθ. En análisis de comportamiento de usuarios, los modelos de supervivencia con soporte acotado producen integrales con esta estructura."
+        },
+        {
+          company: "Spotify — Recommender Systems",
+          context: "Un científico de datos en Spotify modela la distribución beta para las probabilidades de clics en recomendaciones musicales. La normalización de la distribución requiere evaluar:",
+          integral: "∫ x² √(4 − x²) dx",
+          question: "¿Qué sustitución trigonométrica se debe usar?",
+          options: ["x = 2 sen(θ)", "x = 4 sen(θ)", "x = 2 tan(θ)", "x = 2 sec(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con a² − x² y a = 2, usamos x = 2 sen(θ). Las distribuciones beta reparametrizadas sobre intervalos centrados producen estas integrales al calcular momentos. En sistemas de recomendación, la incertidumbre bayesiana sobre tasas de clic se modela con distribuciones beta."
+        }
+      ],
+      [
+        {
+          company: "Amazon Web Services — SageMaker",
+          context: "Un ingeniero de ML en AWS optimiza el hiperparámetro de regularización de un modelo. La función de costo regularizada produce un gradiente cuya integral analítica es:",
+          integral: "∫ √(x² + 25) dx",
+          question: "¿Cuál sustitución trigonométrica se debe usar?",
+          options: ["x = 5 sen(θ)", "x = 5 sec(θ)", "x = 25 tan(θ)", "x = 5 tan(θ)"],
+          correct: 3,
+          feedback: "Correcto. La forma a² + x² con a = 5 requiere x = 5 tan(θ), transformando √(x² + 25) en 5 sec(θ). En machine learning, la regularización elástica (combinación L1 + L2) puede generar funciones de costo cuya solución analítica involucra integrales con raíces cuadradas de sumas de cuadrados."
+        },
+        {
+          company: "Databricks — MLflow",
+          context: "Un científico de datos en Databricks calcula el error cuadrático medio ponderado de un modelo de regresión. La función de pérdida con pesos adaptativos genera:",
+          integral: "∫ √(x² + 16) dx",
+          question: "¿Qué sustitución trigonométrica corresponde?",
+          options: ["x = 4 sen(θ)", "x = 16 tan(θ)", "x = 4 tan(θ)", "x = 4 sec(θ)"],
+          correct: 2,
+          feedback: "Correcto. Con a² + x² y a = 4, la sustitución es x = 4 tan(θ). El MSE ponderado con funciones kernel puede producir integrales de esta forma al calcular la banda óptima en regresión no paramétrica."
+        }
+      ],
+      [
+        {
+          company: "Netflix — A/B Testing",
+          context: "El equipo de experimentación de Netflix calcula el poder estadístico de un test A/B. La integral de la distribución t-Student no central que determina la probabilidad de detectar un efecto es:",
+          integral: "∫ dx / (x² + 9)^2",
+          question: "¿Cuál es la sustitución trigonométrica adecuada?",
+          options: ["x = 3 sec(θ)", "x = 3 sen(θ)", "x = 3 tan(θ)", "x = 9 tan(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma a² + x² con a = 3 requiere x = 3 tan(θ). Entonces (x² + 9)² = 81 sec⁴(θ) y dx = 3 sec²(θ) dθ, simplificando a (1/27) ∫ cos²(θ) dθ. En experimentación, el cálculo de poder estadístico con distribuciones de colas pesadas requiere integrar funciones racionales que se resuelven con esta técnica."
+        },
+        {
+          company: "Uber — Marketplace Analytics",
+          context: "Un analista de datos de Uber modela la distribución espacial de la demanda de viajes en una ciudad. El kernel de densidad con forma Cauchy produce una integral de normalización:",
+          integral: "∫ dx / (x² + 4)^2",
+          question: "¿Qué sustitución trigonométrica resuelve esta integral?",
+          options: ["x = 2 tan(θ)", "x = 2 sec(θ)", "x = 4 tan(θ)", "x = 2 sen(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con a² + x² y a = 2, usamos x = 2 tan(θ). La distribución de Cauchy y sus variantes (como kernels de densidad Lorentzianos) producen estas integrales al normalizar o calcular momentos. En marketplaces, la demanda espacial frecuentemente sigue distribuciones de colas pesadas."
+        }
+      ],
+      [
+        {
+          company: "Palantir Technologies",
+          context: "En Palantir, un científico de datos modela la propagación de anomalías en redes financieras. La función de Green del modelo difusivo sobre una red genera la integral:",
+          integral: "∫ dx / √(x² − 1)",
+          question: "¿Cuál es la sustitución trigonométrica correcta?",
+          options: ["x = sen(θ)", "x = sec(θ)", "x = tan(θ)", "x = cos(θ)"],
+          correct: 1,
+          feedback: "Correcto. La forma x² − a² con a = 1 requiere x = sec(θ). Entonces √(x² − 1) = tan(θ) y dx = sec(θ) tan(θ) dθ. En detección de anomalías, las funciones de Green en grafos con geometría hiperbólica producen integrales con esta estructura al calcular distancias geodésicas."
+        },
+        {
+          company: "Two Sigma — Quantitative Finance",
+          context: "Un quant en Two Sigma modela la volatilidad estocástica de un activo financiero. El modelo de Heston produce una función característica cuya inversión de Fourier requiere:",
+          integral: "∫ dx / √(x² − 4)",
+          question: "¿Qué sustitución trigonométrica es apropiada?",
+          options: ["x = 2 tan(θ)", "x = 4 sec(θ)", "x = 2 sec(θ)", "x = 2 sen(θ)"],
+          correct: 2,
+          feedback: "Correcto. Con x² − a² y a = 2, la sustitución es x = 2 sec(θ). El modelo de Heston de volatilidad estocástica produce funciones características cuya inversión numérica de Fourier involucra integrales con raíces cuadradas de diferencias de cuadrados."
+        }
+      ],
+      [
+        {
+          company: "Kaggle — Competition ML",
+          context: "Un competidor en Kaggle optimiza un modelo de gradient boosting. La función de pérdida personalizada (Huber modificada) tiene una derivada cuya antiderivada requiere evaluar:",
+          integral: "∫ x / √(x² + 1) dx",
+          question: "¿Cuál sustitución trigonométrica simplifica esta integral?",
+          options: ["x = sec(θ)", "x = sen(θ)", "x = tan(θ)", "x = cos(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma a² + x² con a = 1 sugiere x = tan(θ). Aunque esta integral también puede resolverse con sustitución simple u = x² + 1, la sustitución trigonométrica x = tan(θ) es válida y transforma √(x² + 1) en sec(θ). En ML, las funciones de pérdida suavizadas como la Huber producen gradientes que requieren antiderivadas de este tipo."
+        },
+        {
+          company: "Airbnb — Pricing Algorithms",
+          context: "Un científico de datos en Airbnb desarrolla un modelo de precios dinámicos. La elasticidad de la demanda se integra para obtener la función de ingresos, resultando:",
+          integral: "∫ x / √(x² + 9) dx",
+          question: "¿Qué sustitución trigonométrica aplica?",
+          options: ["x = 3 sen(θ)", "x = 9 tan(θ)", "x = 3 tan(θ)", "x = 3 sec(θ)"],
+          correct: 2,
+          feedback: "Correcto. Con a² + x² y a = 3, usamos x = 3 tan(θ). La función de ingresos en modelos de pricing se obtiene integrando la función de demanda inversa, y modelos con elasticidad variable producen estas expresiones integrales."
+        }
+      ],
+      [
+        {
+          company: "Microsoft Research — Bayesian ML",
+          context: "Un investigador en Microsoft modela la distribución posterior de un parámetro bayesiano. La evidencia marginal (constante de normalización) del modelo requiere calcular:",
+          integral: "∫ (x² + 4)^(-3/2) x² dx",
+          question: "¿Cuál es la sustitución trigonométrica correcta?",
+          options: ["x = 2 sec(θ)", "x = 2 sen(θ)", "x = 2 tan(θ)", "x = 4 tan(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma a² + x² con a = 2 requiere x = 2 tan(θ). Así x² = 4 tan²(θ) y (x² + 4)^(-3/2) = (4 sec²θ)^(-3/2) = 1/(8 sec³θ). En inferencia bayesiana, la evidencia marginal de modelos con prior Cauchy o t-Student se calcula integrando la verosimilitud contra el prior, generando estas formas."
+        },
+        {
+          company: "Hugging Face — NLP Research",
+          context: "Un investigador en Hugging Face analiza la distribución de atención en un transformer. La entropía diferencial de la distribución de atención suavizada requiere evaluar:",
+          integral: "∫ (x² + 1)^(-3/2) x² dx",
+          question: "¿Qué sustitución trigonométrica se usa?",
+          options: ["x = tan(θ)", "x = sec(θ)", "x = sen(θ)", "x = cos(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con a² + x² y a = 1, usamos x = tan(θ). En transformers, la distribución de atención (softmax) puede aproximarse por distribuciones continuas cuya entropía diferencial produce integrales con potencias fraccionarias de sumas de cuadrados."
+        }
+      ]
+    ]
+  },
+  software: {
+    name: "Ingeniería de Software",
+    icon: "💻",
+    color: "#22c55e",
+    sub: "Casos aplicados a arquitectura de sistemas, algoritmos y optimización computacional",
+    pools: [
+      [
+        {
+          company: "Google — PageRank Algorithm",
+          context: "Un ingeniero de software en Google optimiza el cálculo de PageRank. El modelo de Random Surfer requiere evaluar la probabilidad acumulada de un camino aleatorio cuya longitud sigue una distribución con cola pesada. La integral resultante es:",
+          integral: "∫ dx / (x² + 1)^(3/2)",
+          question: "¿Cuál es la sustitución trigonométrica correcta?",
+          options: ["x = sec(θ)", "x = sen(θ)", "x = tan(θ)", "x = cos(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma a² + x² con a = 1 requiere x = tan(θ). Esto transforma el denominador en sec³(θ) y simplifica la integral. En el análisis de grafos web, los modelos probabilísticos de navegación producen distribuciones cuyas funciones acumuladas requieren integrar expresiones con potencias de (1 + x²)."
+        },
+        {
+          company: "Cloudflare — CDN Optimization",
+          context: "Un ingeniero de Cloudflare modela la distribución de latencias en una red CDN global. La función de densidad del tiempo de respuesta sigue un modelo de cola pesada cuya CDF requiere:",
+          integral: "∫ dx / (x² + 9)^(3/2)",
+          question: "¿Qué sustitución trigonométrica es apropiada?",
+          options: ["x = 3 sec(θ)", "x = 3 tan(θ)", "x = 9 tan(θ)", "x = 3 sen(θ)"],
+          correct: 1,
+          feedback: "Correcto. Con a² + x² y a = 3, usamos x = 3 tan(θ). En redes CDN, las distribuciones de latencia frecuentemente tienen colas pesadas (tipo Pareto o Cauchy) cuyas CDF producen integrales de esta forma."
+        }
+      ],
+      [
+        {
+          company: "Stripe — Payment Processing",
+          context: "El equipo de detección de fraude de Stripe modela la probabilidad de transacciones fraudulentas. El score de anomalía sigue una distribución cuya función de densidad acumulada requiere evaluar:",
+          integral: "∫ dx / √(4 − x²)",
+          question: "¿Cuál sustitución trigonométrica se aplica?",
+          options: ["x = 2 tan(θ)", "x = 4 sen(θ)", "x = 2 sec(θ)", "x = 2 sen(θ)"],
+          correct: 3,
+          feedback: "Correcto. La forma a² − x² con a = 2 requiere x = 2 sen(θ). Entonces √(4 − x²) = 2 cos(θ) y la integral se reduce a ∫ dθ = θ + C = arcsen(x/2) + C. En detección de fraude, los modelos de scoring con soporte acotado producen funciones de distribución que requieren estas antiderivadas."
+        },
+        {
+          company: "GitHub — Code Analysis",
+          context: "Un ingeniero de GitHub desarrolla un analizador de complejidad de código. La métrica de complejidad ciclomática normalizada sigue una distribución cuya función acumulada requiere:",
+          integral: "∫ dx / √(9 − x²)",
+          question: "¿Qué sustitución trigonométrica corresponde?",
+          options: ["x = 3 sen(θ)", "x = 3 tan(θ)", "x = 9 sen(θ)", "x = 3 sec(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con a² − x² y a = 3, usamos x = 3 sen(θ). El resultado es arcsen(x/3) + C. En análisis estático de código, las métricas normalizadas sobre intervalos acotados generan distribuciones cuyas CDF involucran funciones trigonométricas inversas."
+        }
+      ],
+      [
+        {
+          company: "Docker — Container Orchestration",
+          context: "Un SRE en Docker modela la distribución de uso de CPU de contenedores en un cluster Kubernetes. La utilización agregada sigue un modelo donde el percentil 99 se calcula integrando:",
+          integral: "∫ x² / √(x² + 4) dx",
+          question: "¿Cuál sustitución trigonométrica es adecuada?",
+          options: ["x = 2 sen(θ)", "x = 2 sec(θ)", "x = 4 tan(θ)", "x = 2 tan(θ)"],
+          correct: 3,
+          feedback: "Correcto. La forma a² + x² con a = 2 requiere x = 2 tan(θ). Así x² = 4 tan²(θ) y √(x² + 4) = 2 sec(θ). En orquestación de contenedores, la distribución de utilización de recursos se modela con distribuciones de colas pesadas cuyos percentiles extremos requieren calcular integrales de este tipo."
+        },
+        {
+          company: "HashiCorp — Terraform",
+          context: "Un ingeniero de infraestructura como código en HashiCorp modela la distribución de tiempos de aprovisionamiento. El tiempo medio de provisioning se calcula con:",
+          integral: "∫ x² / √(x² + 9) dx",
+          question: "¿Qué sustitución trigonométrica se aplica?",
+          options: ["x = 3 tan(θ)", "x = 3 sec(θ)", "x = 3 sen(θ)", "x = 9 tan(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con a² + x² y a = 3, usamos x = 3 tan(θ). Los tiempos de aprovisionamiento de infraestructura cloud siguen distribuciones asimétricas cuyos momentos se calculan integrando expresiones con esta estructura."
+        }
+      ],
+      [
+        {
+          company: "MongoDB — Query Optimizer",
+          context: "Un ingeniero de bases de datos en MongoDB optimiza el plan de ejecución de consultas. El costo estimado de un scan sobre un índice B-tree se modela con una función cuya integral de costo acumulado es:",
+          integral: "∫ dx / (x √(x² − 1))",
+          question: "¿Cuál es la sustitución trigonométrica correcta?",
+          options: ["x = sec(θ)", "x = tan(θ)", "x = sen(θ)", "x = cos(θ)"],
+          correct: 0,
+          feedback: "Correcto. La forma x² − a² con a = 1 requiere x = sec(θ). Entonces √(x² − 1) = tan(θ) y la integral se reduce a ∫ dθ/1 (tras simplificación), resultando en arcsec(x) + C. En optimización de consultas, el costo de traversal de un B-tree se modela logarítmicamente, y la derivación del modelo produce integrales de esta naturaleza."
+        },
+        {
+          company: "Redis Labs — Cache Design",
+          context: "Un ingeniero de Redis modela la tasa de aciertos del caché (hit rate) como función del tamaño. La derivada de la función de Che para la tasa de misses produce una integral:",
+          integral: "∫ dx / (x √(x² − 4))",
+          question: "¿Qué sustitución trigonométrica es correcta?",
+          options: ["x = 2 tan(θ)", "x = 4 sec(θ)", "x = 2 sen(θ)", "x = 2 sec(θ)"],
+          correct: 3,
+          feedback: "Correcto. Con x² − a² y a = 2, usamos x = 2 sec(θ). La aproximación de Che para modelar la tasa de aciertos de un caché LRU involucra funciones de distribución de tiempos entre solicitudes que al integrarse producen expresiones con esta estructura."
+        }
+      ],
+      [
+        {
+          company: "Vercel — Edge Computing",
+          context: "Un ingeniero de Vercel modela la distribución de tiempos de respuesta en edge functions. El SLA de disponibilidad se calcula integrando la función de confiabilidad:",
+          integral: "∫ √(x² − 9) dx",
+          question: "¿Cuál sustitución trigonométrica se aplica?",
+          options: ["x = 3 sen(θ)", "x = 9 sec(θ)", "x = 3 sec(θ)", "x = 3 tan(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma x² − a² con a = 3 requiere x = 3 sec(θ). Entonces √(x² − 9) = 3 tan(θ) y dx = 3 sec(θ) tan(θ) dθ. En edge computing, los modelos de confiabilidad de sistemas distribuidos producen funciones de supervivencia cuya integral involucra raíces cuadradas de diferencias de cuadrados."
+        },
+        {
+          company: "Akamai — Load Balancing",
+          context: "Un ingeniero de Akamai optimiza la distribución de carga entre servidores. La función de costo de redistribución de tráfico produce una integral de optimización:",
+          integral: "∫ √(x² − 16) dx",
+          question: "¿Qué sustitución trigonométrica corresponde?",
+          options: ["x = 4 sec(θ)", "x = 4 tan(θ)", "x = 16 sec(θ)", "x = 4 sen(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con x² − a² y a = 4, la sustitución es x = 4 sec(θ). En balanceo de carga, los algoritmos de optimización convexa para distribución de tráfico generan funciones de costo con esta estructura integral al minimizar la latencia total."
+        }
+      ],
+      [
+        {
+          company: "Elastic — Search Engine",
+          context: "Un ingeniero de Elasticsearch optimiza la función de scoring BM25. La normalización del término de frecuencia inversa (IDF) requiere evaluar la integral:",
+          integral: "∫ dx / (x² + 16)",
+          question: "¿Cuál sustitución trigonométrica se usa?",
+          options: ["x = 16 tan(θ)", "x = 4 sec(θ)", "x = 4 tan(θ)", "x = 4 sen(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma a² + x² con a = 4 requiere x = 4 tan(θ). Entonces x² + 16 = 16 sec²(θ) y la integral se reduce a (1/4) arctan(x/4) + C. En motores de búsqueda, la suavización del IDF con distribuciones de tipo Cauchy produce integrales racional-trigonométricas."
+        },
+        {
+          company: "Algolia — Search as a Service",
+          context: "Un ingeniero de Algolia modela la relevancia semántica de documentos usando embeddings. La función de similitud coseno suavizada produce una integral de normalización:",
+          integral: "∫ dx / (x² + 25)",
+          question: "¿Qué sustitución trigonométrica es apropiada?",
+          options: ["x = 5 tan(θ)", "x = 5 sec(θ)", "x = 25 tan(θ)", "x = 5 sen(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con a² + x² y a = 5, usamos x = 5 tan(θ). La normalización de funciones de similitud en búsqueda semántica produce integrales arcotangente que se resuelven con esta sustitución."
+        }
+      ],
+      [
+        {
+          company: "Datadog — Monitoring",
+          context: "Un SRE en Datadog desarrolla un algoritmo de detección de anomalías en series de tiempo. El modelo de banda de confianza adaptativa requiere calcular la varianza condicional integrando:",
+          integral: "∫ x √(x² + 1) dx",
+          question: "¿Cuál es la sustitución trigonométrica correcta?",
+          options: ["x = sec(θ)", "x = sen(θ)", "x = tan(θ)", "x = cos(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma a² + x² con a = 1 lleva a x = tan(θ). Así √(x² + 1) = sec(θ) y x dx = sec²(θ)−1 = tan²(θ) sec(θ) dθ. En monitoring, los algoritmos de detección de anomalías con varianza adaptativa producen integrales de este tipo al calcular bandas de confianza dinámicas."
+        },
+        {
+          company: "PagerDuty — Incident Response",
+          context: "Un ingeniero de PagerDuty modela la distribución de tiempos de resolución de incidentes. El tiempo medio de resolución (MTTR) ponderado por severidad produce la integral:",
+          integral: "∫ x √(x² + 4) dx",
+          question: "¿Qué sustitución trigonométrica aplica?",
+          options: ["x = 2 sec(θ)", "x = 2 tan(θ)", "x = 4 tan(θ)", "x = 2 sen(θ)"],
+          correct: 1,
+          feedback: "Correcto. Con a² + x² y a = 2, usamos x = 2 tan(θ). En gestión de incidentes, el MTTR ponderado se calcula integrando el producto del tiempo por la función de densidad de severidad, lo cual produce estas expresiones integrales."
+        }
+      ]
+    ]
+  },
+  telecom: {
+    name: "Telecomunicaciones",
+    icon: "📡",
+    color: "#f59e0b",
+    sub: "Casos aplicados a redes, señales, antenas y comunicaciones inalámbricas",
+    pools: [
+      [
+        {
+          company: "Qualcomm — 5G Modems",
+          context: "Un ingeniero de RF en Qualcomm diseña un filtro de señal para el módem 5G Snapdragon. La respuesta en frecuencia del filtro Butterworth de orden 3 requiere evaluar la energía total en la banda pasante mediante:",
+          integral: "∫ dx / (x² + 4)^(3/2)",
+          question: "¿Cuál es la sustitución trigonométrica correcta?",
+          options: ["x = 2 sen(θ)", "x = 2 tan(θ)", "x = 4 tan(θ)", "x = 2 sec(θ)"],
+          correct: 1,
+          feedback: "Correcto. La forma a² + x² con a = 2 requiere x = 2 tan(θ). Los filtros Butterworth tienen funciones de transferencia con polos que generan denominadores de la forma (ω² + ω₀²)^n, y la energía total se calcula integrando |H(ω)|², produciendo esta estructura."
+        },
+        {
+          company: "Ericsson — Radio Access Network",
+          context: "Un ingeniero de Ericsson calcula la potencia recibida en una estación base 5G. El modelo de propagación en entorno urbano produce una integral de atenuación:",
+          integral: "∫ dx / (x² + 16)^(3/2)",
+          question: "¿Qué sustitución trigonométrica es correcta?",
+          options: ["x = 4 tan(θ)", "x = 16 tan(θ)", "x = 4 sec(θ)", "x = 4 sen(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con a² + x² y a = 4, usamos x = 4 tan(θ). En propagación electromagnética, los modelos de campo cercano producen integrales con potencias fraccionarias de (d² + h²), donde d es la distancia horizontal y h la altura de la antena."
+        }
+      ],
+      [
+        {
+          company: "Nokia Bell Labs",
+          context: "Un investigador en Bell Labs analiza el patrón de radiación de una antena dipolo de media onda. La directividad de la antena se calcula integrando el patrón de potencia sobre el ángulo sólido, resultando en:",
+          integral: "∫ dx / √(1 − x²)",
+          question: "¿Cuál sustitución trigonométrica se aplica?",
+          options: ["x = tan(θ)", "x = sec(θ)", "x = sen(θ)", "x = cos(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma a² − x² con a = 1 requiere x = sen(θ). Entonces √(1 − x²) = cos(θ) y la integral se reduce a ∫ dθ = θ + C = arcsen(x) + C. En antenas, el cálculo de directividad involucra integrales sobre la esfera unitaria que, tras cambio de variable a cos(θ), producen esta forma."
+        },
+        {
+          company: "Huawei — Massive MIMO",
+          context: "Un ingeniero de antenas en Huawei calcula la ganancia de un arreglo Massive MIMO. La distribución angular de la potencia radiada requiere evaluar:",
+          integral: "∫ dx / √(4 − x²)",
+          question: "¿Qué sustitución trigonométrica corresponde?",
+          options: ["x = 2 sen(θ)", "x = 2 tan(θ)", "x = 4 sen(θ)", "x = 2 sec(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con a² − x² y a = 2, usamos x = 2 sen(θ). En MIMO masivo, la distribución angular de la potencia se integra sobre rangos acotados del espacio angular, produciendo integrales con raíces cuadradas de diferencias de cuadrados."
+        }
+      ],
+      [
+        {
+          company: "SpaceX — Starlink",
+          context: "Un ingeniero de comunicaciones en SpaceX calcula el enlace descendente de un satélite Starlink. La pérdida por espacio libre (FSPL) integrada sobre la huella del haz produce:",
+          integral: "∫ √(x² + 400) dx",
+          question: "¿Cuál sustitución trigonométrica se debe usar?",
+          options: ["x = 20 sen(θ)", "x = 20 sec(θ)", "x = 400 tan(θ)", "x = 20 tan(θ)"],
+          correct: 3,
+          feedback: "Correcto. La forma a² + x² con a = 20 requiere x = 20 tan(θ). Entonces √(x² + 400) = 20 sec(θ). En comunicaciones satelitales, la FSPL depende de la distancia, y al integrar sobre la huella del haz, la relación entre distancia oblicua y ángulo de elevación produce integrales con esta estructura pitagórica."
+        },
+        {
+          company: "Amazon Kuiper — LEO Satellite",
+          context: "Un ingeniero de Amazon Kuiper calcula la cobertura efectiva de un satélite LEO. El área de cobertura se determina integrando la geometría de la huella sobre la curvatura terrestre:",
+          integral: "∫ √(x² + 225) dx",
+          question: "¿Qué sustitución trigonométrica aplica?",
+          options: ["x = 15 tan(θ)", "x = 15 sec(θ)", "x = 225 tan(θ)", "x = 15 sen(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con a² + x² y a = 15, usamos x = 15 tan(θ). La geometría de cobertura satelital involucra distancias oblicuas donde la relación pitagórica entre la altitud orbital y el radio de cobertura genera estas integrales."
+        }
+      ],
+      [
+        {
+          company: "Cisco — Network QoS",
+          context: "Un ingeniero de red en Cisco modela la distribución de retardos en una red MPLS con calidad de servicio. La probabilidad de que el retardo exceda un umbral se calcula con:",
+          integral: "∫ x² / √(x² + 9) dx",
+          question: "¿Cuál es la sustitución trigonométrica adecuada?",
+          options: ["x = 3 sec(θ)", "x = 3 sen(θ)", "x = 9 tan(θ)", "x = 3 tan(θ)"],
+          correct: 3,
+          feedback: "Correcto. La forma a² + x² con a = 3 requiere x = 3 tan(θ). En QoS de redes, la distribución de retardos con colas pesadas (modelos M/G/1 con tráfico autosimilar) produce funciones de cola cuya integral analítica tiene esta estructura."
+        },
+        {
+          company: "Juniper Networks — SD-WAN",
+          context: "Un ingeniero de Juniper modela el jitter en una red SD-WAN. La varianza del retardo de paquetes se calcula integrando la función de autocorrelación del tráfico:",
+          integral: "∫ x² / √(x² + 16) dx",
+          question: "¿Qué sustitución trigonométrica es correcta?",
+          options: ["x = 4 tan(θ)", "x = 4 sec(θ)", "x = 16 tan(θ)", "x = 4 sen(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con a² + x² y a = 4, usamos x = 4 tan(θ). La función de autocorrelación del tráfico de red decae según modelos que, al calcular la varianza del jitter, producen integrales con esta forma."
+        }
+      ],
+      [
+        {
+          company: "AT&T — Fiber Optics",
+          context: "Un ingeniero de fibra óptica en AT&T calcula la dispersión cromática acumulada en un enlace de 100 km. El perfil de dispersión del modo fundamental LP01 se integra sobre la sección transversal de la fibra:",
+          integral: "∫ dx / √(x² − 25)",
+          question: "¿Cuál sustitución trigonométrica se usa?",
+          options: ["x = 5 tan(θ)", "x = 25 sec(θ)", "x = 5 sec(θ)", "x = 5 sen(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma x² − a² con a = 5 requiere x = 5 sec(θ). En fibra óptica, la ecuación de dispersión del modo guiado produce integrales con raíces de diferencias de cuadrados al evaluar la constante de propagación fuera de la región de guiado."
+        },
+        {
+          company: "Corning — Optical Fiber",
+          context: "Un ingeniero de Corning diseña una fibra óptica de dispersión desplazada. El cálculo del coeficiente de dispersión del material requiere integrar sobre el perfil de índice de refracción:",
+          integral: "∫ dx / √(x² − 9)",
+          question: "¿Qué sustitución trigonométrica corresponde?",
+          options: ["x = 3 sec(θ)", "x = 3 tan(θ)", "x = 9 sec(θ)", "x = 3 sen(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con x² − a² y a = 3, la sustitución es x = 3 sec(θ). La ecuación de valores propios para modos guiados en fibras ópticas produce funciones de Bessel modificadas cuya aproximación asintótica genera integrales de este tipo."
+        }
+      ],
+      [
+        {
+          company: "Samsung — 6G Research",
+          context: "Un investigador de Samsung explora terahercios para 6G. El modelo de absorción atmosférica a 300 GHz requiere integrar el coeficiente de absorción molecular sobre la trayectoria del rayo:",
+          integral: "∫ dx / (x² + 1)",
+          question: "¿Cuál es la sustitución trigonométrica correcta?",
+          options: ["x = sec(θ)", "x = sen(θ)", "x = tan(θ)", "x = cos(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma a² + x² con a = 1 requiere x = tan(θ). Entonces x² + 1 = sec²(θ) y la integral se reduce a ∫ dθ = arctan(x) + C. En propagación de ondas THz, el perfil Lorentziano de absorción molecular produce integrales de este tipo al calcular la atenuación total del enlace."
+        },
+        {
+          company: "Intel — WiFi 7 Chipsets",
+          context: "Un ingeniero de Intel diseña el ecualizador adaptativo para WiFi 7. La función de transferencia del canal OFDM produce una integral de error cuadrático medio:",
+          integral: "∫ dx / (x² + 4)",
+          question: "¿Qué sustitución trigonométrica es apropiada?",
+          options: ["x = 2 tan(θ)", "x = 2 sec(θ)", "x = 4 tan(θ)", "x = 2 sen(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con a² + x² y a = 2, usamos x = 2 tan(θ). El resultado es (1/2) arctan(x/2) + C. En WiFi 7, la ecualización OFDM minimiza el MSE del canal, y la solución analítica del filtro óptimo involucra integrales racionales con esta estructura."
+        }
+      ],
+      [
+        {
+          company: "Motorola Solutions — P25 Radio",
+          context: "Un ingeniero de Motorola diseña el demodulador de un radio P25 para comunicaciones de emergencia. La probabilidad de error de bit (BER) del esquema C4FM se calcula integrando la distribución gaussiana ponderada:",
+          integral: "∫ x e^(−x²) √(1 − x²) dx — simplificada como: ∫ x √(1 − x²) dx",
+          question: "¿Cuál sustitución trigonométrica se aplica para la componente ∫ x √(1 − x²) dx?",
+          options: ["x = tan(θ)", "x = sec(θ)", "x = sen(θ)", "x = cos(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma 1 − x² con a = 1 requiere x = sen(θ). Así √(1 − x²) = cos(θ) y la integral se transforma en ∫ sen(θ) cos²(θ) dθ. En comunicaciones digitales, el cálculo de BER para modulaciones angulares integra la función Q sobre regiones de decisión, produciendo integrales con esta estructura."
+        },
+        {
+          company: "ZTE — Base Station Design",
+          context: "Un ingeniero de ZTE calcula el factor de acoplamiento entre antenas en una estación base. La impedancia mutua entre dos dipolos paralelos se evalúa integrando:",
+          integral: "∫ x √(4 − x²) dx",
+          question: "¿Qué sustitución trigonométrica es correcta?",
+          options: ["x = 2 tan(θ)", "x = 4 sen(θ)", "x = 2 sec(θ)", "x = 2 sen(θ)"],
+          correct: 3,
+          feedback: "Correcto. Con a² − x² y a = 2, usamos x = 2 sen(θ). La impedancia mutua entre antenas dipolo se calcula integrando la distribución de corriente ponderada por la función de Green, lo cual produce integrales con raíces cuadradas de diferencias de cuadrados sobre dominios acotados."
+        }
+      ]
+    ]
+  },
+  industrial: {
+    name: "Ingeniería Industrial",
+    icon: "🏭",
+    color: "#a855f7",
+    sub: "Casos aplicados a producción, logística, calidad y optimización de procesos",
+    pools: [
+      [
+        {
+          company: "Toyota — Lean Manufacturing",
+          context: "Un ingeniero industrial en Toyota aplica el sistema de producción Toyota (TPS) para optimizar el flujo de materiales. El modelo de teoría de colas para una celda de manufactura flexible calcula el tiempo de espera promedio integrando:",
+          integral: "∫ dx / (x² + 1)^(3/2)",
+          question: "¿Cuál es la sustitución trigonométrica correcta?",
+          options: ["x = sec(θ)", "x = sen(θ)", "x = tan(θ)", "x = cos(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma a² + x² con a = 1 requiere x = tan(θ). En teoría de colas, las distribuciones de tiempo de servicio con colas pesadas (sistemas M/G/1) producen funciones de espera cuya evaluación analítica involucra integrales con potencias de (1 + x²)."
+        },
+        {
+          company: "Siemens — Smart Factory",
+          context: "Un ingeniero de Siemens modela el throughput de una línea de producción automatizada. La función de producción con rendimientos decrecientes genera una integral de capacidad acumulada:",
+          integral: "∫ dx / (x² + 9)^(3/2)",
+          question: "¿Qué sustitución trigonométrica es apropiada?",
+          options: ["x = 3 tan(θ)", "x = 3 sec(θ)", "x = 9 tan(θ)", "x = 3 sen(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con a² + x² y a = 3, usamos x = 3 tan(θ). En producción inteligente, los modelos de throughput con saturación producen funciones de rendimiento cuya integral acumulada tiene esta forma cuando se incorporan restricciones de capacidad."
+        }
+      ],
+      [
+        {
+          company: "Amazon Logistics",
+          context: "Un ingeniero de operaciones en Amazon optimiza las rutas de entrega de última milla. El modelo de distancia ponderada entre centros de distribución y puntos de entrega genera la integral:",
+          integral: "∫ √(x² + 25) dx",
+          question: "¿Cuál sustitución trigonométrica se aplica?",
+          options: ["x = 5 sec(θ)", "x = 25 tan(θ)", "x = 5 sen(θ)", "x = 5 tan(θ)"],
+          correct: 3,
+          feedback: "Correcto. La forma a² + x² con a = 5 requiere x = 5 tan(θ). En logística, la optimización de rutas con métricas euclidianas produce funciones de costo que involucran distancias (√(Δx² + Δy²)), cuya integración genera expresiones con raíces cuadradas de sumas de cuadrados."
+        },
+        {
+          company: "FedEx — Hub Optimization",
+          context: "Un ingeniero industrial en FedEx optimiza la ubicación de hubs de distribución. La función de costo de transporte entre origen y destino se modela con:",
+          integral: "∫ √(x² + 36) dx",
+          question: "¿Qué sustitución trigonométrica corresponde?",
+          options: ["x = 6 tan(θ)", "x = 6 sec(θ)", "x = 36 tan(θ)", "x = 6 sen(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con a² + x² y a = 6, usamos x = 6 tan(θ). En la optimización de redes de distribución, el problema de localización de instalaciones (facility location) minimiza la suma de costos de transporte, donde la distancia euclidiana genera integrales de esta forma."
+        }
+      ],
+      [
+        {
+          company: "3M — Quality Control",
+          context: "Un ingeniero de calidad en 3M analiza la distribución de defectos en una línea de producción de películas adhesivas. El índice de capacidad del proceso Cpk se calcula integrando la distribución de tolerancias sobre un intervalo acotado:",
+          integral: "∫ x² / √(9 − x²) dx",
+          question: "¿Cuál es la sustitución trigonométrica adecuada?",
+          options: ["x = 3 tan(θ)", "x = 9 sen(θ)", "x = 3 sec(θ)", "x = 3 sen(θ)"],
+          correct: 3,
+          feedback: "Correcto. La forma a² − x² con a = 3 requiere x = 3 sen(θ). Así x² = 9 sen²(θ) y √(9 − x²) = 3 cos(θ). En control de calidad, la varianza de un proceso acotado se calcula integrando x² multiplicado por la función de densidad sobre el rango de tolerancia, produciendo esta estructura integral."
+        },
+        {
+          company: "Honeywell — Process Control",
+          context: "Un ingeniero de control de procesos en Honeywell calcula la variabilidad de un reactor químico. El segundo momento de la distribución de concentración acotada requiere evaluar:",
+          integral: "∫ x² / √(16 − x²) dx",
+          question: "¿Qué sustitución trigonométrica se usa?",
+          options: ["x = 4 sen(θ)", "x = 4 tan(θ)", "x = 16 sen(θ)", "x = 4 sec(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con a² − x² y a = 4, usamos x = 4 sen(θ). En control de procesos, la variabilidad de un reactor con restricciones operativas se modela con distribuciones acotadas cuyos momentos producen integrales de esta forma."
+        }
+      ],
+      [
+        {
+          company: "McKinsey — Operations Consulting",
+          context: "Un consultor de McKinsey modela la curva de aprendizaje de una planta nueva. La productividad acumulada sigue un modelo donde la experiencia total se calcula integrando la función de aprendizaje potencial:",
+          integral: "∫ dx / √(x² − 4)",
+          question: "¿Cuál es la sustitución trigonométrica correcta?",
+          options: ["x = 2 tan(θ)", "x = 4 sec(θ)", "x = 2 sec(θ)", "x = 2 sen(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma x² − a² con a = 2 requiere x = 2 sec(θ). En curvas de aprendizaje industriales, la productividad acumulada tras un punto de inflexión produce funciones cuya integral involucra raíces cuadradas de diferencias de cuadrados, modelando la desaceleración del aprendizaje."
+        },
+        {
+          company: "Boston Consulting Group — Supply Chain",
+          context: "Un consultor de BCG optimiza la cadena de suministro de un fabricante automotriz. El modelo de inventario con demanda estocástica produce una función de costo cuya integral es:",
+          integral: "∫ dx / √(x² − 9)",
+          question: "¿Qué sustitución trigonométrica es correcta?",
+          options: ["x = 3 sec(θ)", "x = 3 tan(θ)", "x = 9 sec(θ)", "x = 3 sen(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con x² − a² y a = 3, usamos x = 3 sec(θ). Los modelos de inventario (newsvendor con distribución de demanda de colas pesadas) producen funciones de costo de escasez cuya integral analítica tiene esta estructura."
+        }
+      ],
+      [
+        {
+          company: "Procter & Gamble — Supply Planning",
+          context: "Un ingeniero de P&G optimiza la programación de producción de detergentes. La función objetivo del modelo de programación no lineal minimiza el costo total integrando la función de penalización cuadrática:",
+          integral: "∫ √(x² − 1) / x dx",
+          question: "¿Cuál sustitución trigonométrica se aplica?",
+          options: ["x = sec(θ)", "x = tan(θ)", "x = sen(θ)", "x = cos(θ)"],
+          correct: 0,
+          feedback: "Correcto. La forma x² − a² con a = 1 requiere x = sec(θ). Entonces √(x² − 1) = tan(θ) y dx = sec(θ) tan(θ) dθ. En programación de producción, las funciones de penalización con barreras logarítmicas producen gradientes cuya antiderivada tiene esta estructura."
+        },
+        {
+          company: "Unilever — Demand Forecasting",
+          context: "Un analista de operaciones de Unilever modela la estacionalidad de la demanda. La función de autocorrelación estacional produce una integral para el cálculo de la varianza cíclica:",
+          integral: "∫ √(x² − 4) / x dx",
+          question: "¿Qué sustitución trigonométrica corresponde?",
+          options: ["x = 2 tan(θ)", "x = 2 sec(θ)", "x = 4 sec(θ)", "x = 2 sen(θ)"],
+          correct: 1,
+          feedback: "Correcto. Con x² − a² y a = 2, usamos x = 2 sec(θ). La autocorrelación estacional de series temporales de demanda produce funciones espectrales cuya varianza cíclica se calcula integrando expresiones con esta estructura."
+        }
+      ],
+      [
+        {
+          company: "Tesla — Gigafactory Operations",
+          context: "Un ingeniero de manufactura en Tesla modela la eficiencia energética de la Gigafactory. El consumo de energía por celda de batería producida sigue un modelo con rendimientos decrecientes cuya integral de eficiencia acumulada es:",
+          integral: "∫ dx / √(x² + 4)",
+          question: "¿Cuál sustitución trigonométrica se usa?",
+          options: ["x = 2 sec(θ)", "x = 4 tan(θ)", "x = 2 sen(θ)", "x = 2 tan(θ)"],
+          correct: 3,
+          feedback: "Correcto. La forma a² + x² con a = 2 requiere x = 2 tan(θ). Entonces √(x² + 4) = 2 sec(θ). En manufactura de baterías, la eficiencia energética marginal decae con el volumen de producción, y el modelo acumulado produce integrales con esta estructura logarítmica-hiperbólica."
+        },
+        {
+          company: "Boeing — Production Engineering",
+          context: "Un ingeniero de producción de Boeing optimiza la línea de ensamblaje del 787 Dreamliner. El modelo de balance de línea con tiempos de operación variables produce una integral de holgura:",
+          integral: "∫ dx / √(x² + 1)",
+          question: "¿Qué sustitución trigonométrica es apropiada?",
+          options: ["x = tan(θ)", "x = sec(θ)", "x = sen(θ)", "x = cos(θ)"],
+          correct: 0,
+          feedback: "Correcto. Con a² + x² y a = 1, usamos x = tan(θ). El balance de líneas de ensamblaje con variabilidad en tiempos de operación produce distribuciones de holgura cuya función acumulada involucra seno hiperbólico inverso, equivalente a ln(x + √(x² + 1)), que se obtiene con esta sustitución."
+        }
+      ],
+      [
+        {
+          company: "ABB — Industrial Robotics",
+          context: "Un ingeniero de robótica en ABB calcula la trayectoria óptima de un brazo robot IRB 6700. La longitud de arco de la trayectoria en el espacio de configuración se determina integrando:",
+          integral: "∫ √(1 + x²) dx",
+          question: "¿Cuál es la sustitución trigonométrica correcta?",
+          options: ["x = sec(θ)", "x = sen(θ)", "x = tan(θ)", "x = cos(θ)"],
+          correct: 2,
+          feedback: "Correcto. La forma 1 + x² = a² + x² con a = 1 requiere x = tan(θ). La longitud de arco de una curva y = f(x) se calcula como ∫ √(1 + (f'(x))²) dx. En robótica industrial, la planificación de trayectorias en el espacio de configuración requiere minimizar la longitud del camino, lo cual produce integrales de esta forma."
+        },
+        {
+          company: "FANUC — CNC Machining",
+          context: "Un ingeniero de FANUC programa una trayectoria de fresado CNC para una pieza aeroespacial. La longitud de corte sobre una superficie parabólica se calcula con:",
+          integral: "∫ √(4 + x²) dx",
+          question: "¿Qué sustitución trigonométrica aplica?",
+          options: ["x = 2 sen(θ)", "x = 4 tan(θ)", "x = 2 sec(θ)", "x = 2 tan(θ)"],
+          correct: 3,
+          feedback: "Correcto. Con a² + x² y a = 2, usamos x = 2 tan(θ). En manufactura CNC, la longitud de trayectorias de corte sobre superficies curvas se calcula integrando √(1 + (dz/dx)²), donde la pendiente cuadrática produce esta forma integral."
+        }
+      ]
+    ]
+  }
+};
+
+// ===================== STATE =====================
+let currentCareer = null;
+let questions = [];
+let currentQ = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let answered = false;
+
+// ===================== FUNCTIONS =====================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function selectCareer(key) {
+  currentCareer = key;
+  const career = CAREERS[key];
+
+  // Pick one random variant from each pool, then shuffle pool order
+  questions = shuffle(career.pools.map(pool => {
+    const variant = pool[Math.floor(Math.random() * pool.length)];
+    // Shuffle options and track correct index
+    const indices = variant.options.map((_, i) => i);
+    const shuffled = shuffle(indices);
+    return {
+      ...variant,
+      options: shuffled.map(i => variant.options[i]),
+      correct: shuffled.indexOf(variant.correct)
+    };
+  }));
+
+  currentQ = 0;
+  correctCount = 0;
+  wrongCount = 0;
+  answered = false;
+
+  document.getElementById('selectorScreen').style.display = 'none';
+  document.getElementById('quizArea').classList.add('active');
+  document.getElementById('resultsPanel').classList.remove('active');
+
+  const badge = document.getElementById('careerBadge');
+  badge.textContent = career.icon;
+  badge.style.background = career.color + '22';
+
+  document.getElementById('careerTitle').textContent = career.name;
+  document.getElementById('careerSub').textContent = career.sub;
+
+  renderQuestion();
+}
+
+function backToSelector() {
+  document.getElementById('selectorScreen').style.display = 'block';
+  document.getElementById('quizArea').classList.remove('active');
+  document.getElementById('resultsPanel').classList.remove('active');
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  const total = questions.length;
+  document.getElementById('qNum').textContent = currentQ + 1;
+  document.getElementById('correctCount').textContent = correctCount;
+  document.getElementById('wrongCount').textContent = wrongCount;
+  document.getElementById('progressFill').style.width = ((currentQ) / total * 100) + '%';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const container = document.getElementById('questionContainer');
+  container.innerHTML = `
+    <div class="question-card">
+      <div class="question-num">Caso ${currentQ + 1} de ${total}</div>
+      <div class="question-context">
+        <div class="company-tag">${q.company}</div>
+        <p>${q.context}</p>
+        <p style="margin-top:10px;"><span class="math-expr">${q.integral}</span></p>
+      </div>
+      <div class="question-text">${q.question}</div>
+      <div class="options-list">
+        ${q.options.map((opt, i) => `
+          <button class="option-btn" onclick="checkAnswer(${i})" id="opt${i}">
+            <span class="letter">${letters[i]}</span>
+            <span class="math-expr">${opt}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <button class="btn-next" id="btnNext" onclick="nextQuestion()">
+        ${currentQ < total - 1 ? 'Siguiente caso →' : 'Ver resultados →'}
+      </button>
+    </div>
+  `;
+  answered = false;
+}
+
+function checkAnswer(selected) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[currentQ];
+  const isCorrect = selected === q.correct;
+
+  if (isCorrect) correctCount++;
+  else wrongCount++;
+
+  document.getElementById('correctCount').textContent = correctCount;
+  document.getElementById('wrongCount').textContent = wrongCount;
+
+  // Highlight options
+  for (let i = 0; i < q.options.length; i++) {
+    const btn = document.getElementById('opt' + i);
+    btn.classList.add('disabled');
+    if (i === q.correct) btn.classList.add('correct');
+    else if (i === selected && !isCorrect) btn.classList.add('wrong');
+  }
+
+  // Show feedback
+  const fb = document.getElementById('feedback');
+  fb.className = `feedback show ${isCorrect ? 'correct-fb' : 'wrong-fb'}`;
+  fb.innerHTML = `
+    <div class="fb-title">${isCorrect ? '✅ ¡Correcto!' : '❌ Respuesta incorrecta'}</div>
+    <p>${isCorrect ? q.feedback : `La respuesta correcta es: <strong class="math-expr">${q.options[q.correct]}</strong><br><br>${q.feedback}`}</p>
+  `;
+
+  document.getElementById('btnNext').classList.add('show');
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('quizArea').classList.remove('active');
+  const panel = document.getElementById('resultsPanel');
+  panel.classList.add('active');
+
+  document.getElementById('finalScore').textContent = `${correctCount}/${questions.length}`;
+  document.getElementById('rCorrect').textContent = correctCount;
+  document.getElementById('rWrong').textContent = wrongCount;
+
+  const passed = correctCount >= 5;
+  document.getElementById('resultsMsg').textContent = passed
+    ? '¡Felicitaciones! Has aprobado la evaluación.'
+    : 'No alcanzaste el mínimo de 5 respuestas correctas. Intenta de nuevo.';
+
+  const actions = document.getElementById('resultsActions');
+  actions.innerHTML = `
+    <button class="btn-retry" onclick="selectCareer('${currentCareer}')">🔄 Reintentar</button>
+    ${passed ? `<button class="btn-cert" onclick="showNameInput()">🎓 Generar Certificado</button>` : ''}
+    <button class="btn-retry" onclick="backToSelector()">← Cambiar carrera</button>
+  `;
+
+  document.getElementById('nameInputArea').classList.remove('active');
+}
+
+function showNameInput() {
+  document.getElementById('nameInputArea').classList.add('active');
+  document.getElementById('studentName').focus();
+}
+
+function generateCert() {
+  const name = document.getElementById('studentName').value.trim();
+  if (!name) { alert('Por favor ingresa tu nombre completo.'); return; }
+
+  const canvas = document.getElementById('certCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = 1120, H = 790;
+  canvas.width = W; canvas.height = H;
+
+  const career = CAREERS[currentCareer];
+
+  // Background
+  ctx.fillStyle = '#0f0f1a';
+  ctx.fillRect(0, 0, W, H);
+
+  // Border
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, career.color);
+  grad.addColorStop(1, '#6366f1');
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 4;
+  ctx.strokeRect(20, 20, W - 40, H - 40);
+
+  // Inner border
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(36, 36, W - 72, H - 72);
+
+  // Corner decorations
+  const corners = [[40,40],[W-40,40],[40,H-40],[W-40,H-40]];
+  corners.forEach(([cx,cy]) => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, 6, 0, Math.PI*2);
+    ctx.fillStyle = career.color;
+    ctx.fill();
+  });
+
+  // Top accent line
+  const topGrad = ctx.createLinearGradient(100, 60, W-100, 60);
+  topGrad.addColorStop(0, 'transparent');
+  topGrad.addColorStop(0.3, career.color + '88');
+  topGrad.addColorStop(0.7, career.color + '88');
+  topGrad.addColorStop(1, 'transparent');
+  ctx.strokeStyle = topGrad;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(100, 70); ctx.lineTo(W-100, 70); ctx.stroke();
+
+  // Title
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '600 16px Outfit, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('CERTIFICADO DE APROBACIÓN', W/2, 110);
+
+  ctx.font = '300 13px Outfit, sans-serif';
+  ctx.fillStyle = '#888';
+  ctx.fillText('EVALUACIÓN INTERACTIVA · CÁLCULO INTEGRAL', W/2, 132);
+
+  // Decorative line
+  ctx.strokeStyle = career.color + '44';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(W/2 - 120, 150); ctx.lineTo(W/2 + 120, 150); ctx.stroke();
+
+  // "Se certifica que"
+  ctx.fillStyle = '#aaa';
+  ctx.font = '300 15px Outfit, sans-serif';
+  ctx.fillText('Se certifica que', W/2, 195);
+
+  // Student name
+  ctx.fillStyle = '#fff';
+  ctx.font = '700 38px Outfit, sans-serif';
+  ctx.fillText(name.toUpperCase(), W/2, 245);
+
+  // Name underline
+  const nameW = ctx.measureText(name.toUpperCase()).width;
+  const ulGrad = ctx.createLinearGradient(W/2 - nameW/2 - 20, 0, W/2 + nameW/2 + 20, 0);
+  ulGrad.addColorStop(0, 'transparent');
+  ulGrad.addColorStop(0.2, career.color);
+  ulGrad.addColorStop(0.8, career.color);
+  ulGrad.addColorStop(1, 'transparent');
+  ctx.strokeStyle = ulGrad;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(W/2 - nameW/2 - 20, 258); ctx.lineTo(W/2 + nameW/2 + 20, 258); ctx.stroke();
+
+  // Body text
+  ctx.fillStyle = '#ccc';
+  ctx.font = '400 15px Outfit, sans-serif';
+  ctx.fillText('Ha completado satisfactoriamente la evaluación de', W/2, 305);
+
+  ctx.fillStyle = '#fff';
+  ctx.font = '600 22px Outfit, sans-serif';
+  ctx.fillText('Método de Integración mediante', W/2, 345);
+  ctx.fillText('Sustitución Trigonométrica', W/2, 375);
+
+  // Career
+  ctx.fillStyle = career.color;
+  ctx.font = '600 17px Outfit, sans-serif';
+  ctx.fillText(`${career.icon}  ${career.name}`, W/2, 420);
+
+  // Score
+  ctx.fillStyle = '#888';
+  ctx.font = '400 14px Outfit, sans-serif';
+  ctx.fillText(`Resultado: ${correctCount} de ${questions.length} casos resueltos correctamente`, W/2, 460);
+
+  // Decorative separator
+  ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+  ctx.beginPath(); ctx.moveTo(200, 490); ctx.lineTo(W-200, 490); ctx.stroke();
+
+  // Date
+  const now = new Date();
+  const months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const dateStr = `${now.getDate()} de ${months[now.getMonth()]} de ${now.getFullYear()}`;
+  ctx.fillStyle = '#999';
+  ctx.font = '400 13px Outfit, sans-serif';
+  ctx.fillText(`Bogotá, Colombia — ${dateStr}`, W/2, 520);
+
+  // Signature area
+  ctx.strokeStyle = '#555';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(W/2 - 140, 610); ctx.lineTo(W/2 + 140, 610); ctx.stroke();
+
+  ctx.fillStyle = '#fff';
+  ctx.font = '600 14px Outfit, sans-serif';
+  ctx.fillText('Astrid Bolivar', W/2, 635);
+
+  ctx.fillStyle = '#888';
+  ctx.font = '400 12px Outfit, sans-serif';
+  ctx.fillText('Departamento de Ciencias Básicas', W/2, 655);
+  ctx.fillText('Ucompensar', W/2, 673);
+
+  // Verification code
+  const code = 'CERT-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+  ctx.fillStyle = '#444';
+  ctx.font = '400 10px JetBrains Mono, monospace';
+  ctx.fillText(`Código de verificación: ${code}`, W/2, 730);
+
+  // Bottom accent
+  const btmGrad = ctx.createLinearGradient(100, H-70, W-100, H-70);
+  btmGrad.addColorStop(0, 'transparent');
+  btmGrad.addColorStop(0.3, career.color + '88');
+  btmGrad.addColorStop(0.7, career.color + '88');
+  btmGrad.addColorStop(1, 'transparent');
+  ctx.strokeStyle = btmGrad;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(100, H-60); ctx.lineTo(W-100, H-60); ctx.stroke();
+
+  // Show modal
+  document.getElementById('certOverlay').classList.add('active');
+}
+
+function downloadCert() {
+  const canvas = document.getElementById('certCanvas');
+  const link = document.createElement('a');
+  const name = document.getElementById('studentName').value.trim().replace(/\s+/g, '_');
+  link.download = `Certificado_SustTrig_${name}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+function closeCert() {
+  document.getElementById('certOverlay').classList.remove('active');
+}
+</script>
+</body>
+</html>
